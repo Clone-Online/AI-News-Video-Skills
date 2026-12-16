@@ -1,0 +1,61 @@
+# Reference implementation notes
+
+`video_common.py` holds the parts of the pipeline that are identical
+for every brand/topic: verification thresholds, audio measurement
+(RMS dBFS, lag-searched waveform correlation), ffprobe wrappers and a
+checklist runner. Everything brand- or topic-specific is read from
+`config.yaml` by your build script.
+
+A build script for one edition follows this shape:
+
+1. **Load config + format spec.** Brand, colours, topic, window,
+   voice, framework, hashtags, output paths.
+2. **Research** per the skill's window/follow-up/multi-source rules;
+   write the story list with verified first-published times.
+3. **Write the script** — intro (date, disclaimer, headlines hooks),
+   one section per story (location intro, key points, no spoken
+   analysis labels), outro (lead-in, CTA, disclaimer). Sections
+   separated by `---`.
+4. **Render cards** with Pillow at 1080×1920: title page, one static
+   card per story, outro card. Wrap text with real measured widths;
+   assert every card's content bottom ≤ H−150 (count real wrapped
+   heights, including footers); trim body text rather than dropping
+   it or letting it clip.
+5. **Synthesise narration** per section with your TTS provider.
+   Check the provider's reported voice ID matches the request — some
+   providers silently substitute a different voice; treat a mismatch
+   as a failed attempt. Fallback voice only for affected sections,
+   reported to the user. Measure each clip's exact duration; never
+   estimate from word count.
+6. **Mix audio:** pre-decode sting (if any) and narration to matching
+   44.1 kHz stereo WAVs, mix the sting low under the intro opening
+   only (e.g. `amix=inputs=2:normalize=0`, sting volume ~0.127,
+   fading out as the body begins), insert 1.5s silence between
+   sections with the outgoing card held through each pause.
+7. **Encode:** 1080×1920, 10 fps, libx264 `veryfast`, H.264 + AAC.
+   Cards are static; 10 fps is visually identical to 30 here and far
+   faster. Trim with `-c copy` (keyframe-accurate) if needed.
+8. **Verify** with the skill's checklist using `video_common.py`
+   gates: ffprobe duration/resolution; one mid-section frame per
+   section vs its card; pause-gap silence ≤ −50 dBFS; sting residual
+   intro vs body and sting-window correlation ≥ 0.9; outro
+   correlation ≥ 0.9 against that day's fresh outro clip (lag search,
+   never lag-0 only) plus speech presence. Verification is a gate —
+   fix and re-verify on any failure.
+9. **Write the package** (`.md`): cutoff, stories/times/sources,
+   title, caption, hashtags, tags, sting attribution, framework
+   audit if enabled, verification results. Deliver video + package
+   to the user. Stop — publishing is the user's step.
+
+## Adding your own sting
+
+No audio assets are included in this repo. To use a news sting:
+
+- Pick a **real recorded** royalty-free sting from a sound library
+  whose licence permits your use (check the licence on the source
+  page; keep a note of it). Avoid copyrighted broadcast themes.
+- Put the file path and the exact attribution line the licence
+  requires into `config.yaml` (`sting.path`, `sting.attribution`);
+  the attribution goes into every description/caption package.
+- Mix it low under the headlines opening only and fade it out as the
+  body begins; verify placement with the residual/correlation gates.

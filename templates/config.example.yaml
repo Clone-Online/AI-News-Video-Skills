@@ -1,0 +1,83 @@
+# Example configuration for the daily-news-video skill.
+# On first run the skill interviews you and writes your answers to
+# config.yaml (git-ignored). Copy this file only if you prefer to fill
+# it in by hand. All values below are neutral placeholders.
+
+brand:
+  name: "Example News"            # parent brand, exact capitalisation
+  pronunciation: "Example News"   # how the brand is said aloud; phonetic respelling for narration/TTS if display spelling would be misread
+  division_label: "TECHNOLOGY"    # topic label under the brand
+  series_name: "Technology"       # used in titles: "<Series> News D MMM YYYY: ..."
+
+topic:
+  description: "technology and computing news"
+  search_angles:                  # must be covered every day; broaden search until covered
+    - "consumer technology"
+    - "enterprise IT"
+  home_location_label: "GLOBAL"   # kicker label for home stories, e.g. "SINGAPORE"; others are GLOBAL
+  home_location_name: ""          # place name for narration intros, e.g. "Singapore"
+
+schedule:
+  timezone: "UTC"                 # IANA timezone, e.g. "Asia/Singapore"
+  window_close: "08:00"           # 24h research window anchored on this time
+  language: "en"
+  spelling: "en-GB"               # spelling convention for cards/captions
+
+look:
+  background_rgb: [11, 18, 32]
+  accent_rgb: [34, 211, 238]
+  text_rgb: [255, 255, 255]
+  muted_rgb: [170, 180, 195]
+  font_family: "DejaVu Sans"      # any locally available family
+  # Chip colours per analysis framework; adjust to your palette.
+  chips:
+    risk:        { text_rgb: [34, 211, 238],  background_rgb: [8, 45, 58] }
+    impact:      { text_rgb: [251, 191, 36],  background_rgb: [62, 45, 8] }
+    strength:    { text_rgb: [96, 165, 250],  background_rgb: [12, 28, 60] }
+    weakness:    { text_rgb: [251, 191, 36],  background_rgb: [62, 45, 8] }
+    opportunity: { text_rgb: [74, 222, 128],  background_rgb: [6, 40, 28] }
+    threat:      { text_rgb: [248, 113, 113], background_rgb: [69, 10, 10] }
+
+voice:
+  provider: ""                    # your TTS provider / CLI
+  voice_id: ""                    # primary voice
+  speed: 95
+  fallback_voice_id: ""           # optional; affected sections only, reported same day
+
+analysis:
+  framework: "risk-impact"        # risk-impact | swot | none
+  swot_level: "macro"             # swot only: assess for the industry as a whole
+
+frameworks:                       # security topics; verified per verify-framework-codes
+  mitre_attack: false
+  cyber_kill_chain: false
+
+hashtags:
+  standing: ["#TechNews"]         # on every post; tags = these words without '#'
+  location_hashtag: ""            # e.g. "#Singapore"; only with a home-location story
+
+disclaimer:
+  on_screen: "RESEARCHED FROM CITED SOURCES • SUMMARISED BY AI — PLEASE VERIFY THE INFORMATION"
+  spoken: "This video is researched from cited sources and summarised by AI — please verify the information presented before acting on it."
+  caption: "Researched from cited sources and summarised by AI — please verify the information presented before acting."
+
+sting:
+  path: ""                        # your licensed royalty-free sting file, or empty for none
+  attribution: ""                 # line for the description, e.g. 'News sting: "Title" by Artist, Source (CC-BY 3.0)'
+  volume: 0.127                   # mixed low under the intro opening only
+
+outro:
+  lead_in: "That is today's {topic} news. Sources are in the caption."
+  call_to_action: "Remember to like, comment, and subscribe — it helps make this channel better."
+
+output:
+  directory: "./output"
+  slug: "example-news"            # files: <slug>-briefing-YYYY-MM-DD.mp4 etc.
+
+video:
+  width: 1080
+  height: 1920
+  fps: 10
+  max_duration_seconds: 600
+  min_stories: 5
+  pause_seconds: 1.5

@@ -1,0 +1,16 @@
+# User configuration (answers from first-run setup — keep private)
+config.yaml
+**/config.yaml
+
+# Generated output
+output/
+*.mp4
+*.mp3
+*.wav
+*.m4a
+*.opus
+*-card-*.png
+*-sect*.txt
+__pycache__/
+*.pyc
+.DS_Store
