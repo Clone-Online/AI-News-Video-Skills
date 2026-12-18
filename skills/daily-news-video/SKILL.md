@@ -192,8 +192,24 @@ the config and spec, and re-sample if the change is visual/audio.
 
 ### Cards
 
-- Static card per story; no presenter, no footage. Brand mark on
+- Story card per story; no presenter, no footage. Brand mark on
   every card; disclaimer on every card.
+- **Background image:** one AI-generated image per story as a
+  dimmed/blurred **full-card background** (centre-crop 9:16, series-colour
+  gradient overlay stronger top/bottom, slow zoom ~1.00→1.08 under a
+  static text overlay). No banner/fixed image box, no icon badges —
+  they clutter. Image prompt bans text, logos and recognisable people;
+  no copyrighted material. Generate during research/TTS where possible.
+  Fallback: plain/icon-only card in the base colour if generation fails
+  or the image contains text/logos/people — record per story in the
+  package, never block the build for an image.
+- **Source bar + claim chip:** prominent slim translucent bar under the
+  header, `SOURCE  <primary source>  •  <D MMM HH:MM TZ>`, with a claim
+  chip at its right end: CONFIRMED (primary/official or directly
+  verified), REPORTED (company statement / single-source, not
+  independently confirmed), FOLLOW-UP (follow-up story). Shrink source
+  font until bar text and chip fit with no overlap; assert in renderer.
+  Analysis boxes translucent over the background; text legible.
 - Kicker: `STORY N • <LOCATION>` plus `• FOLLOW-UP` or `• JUST IN`
   where applicable; home-location stories use the configured home
   label, others `GLOBAL`.
@@ -205,7 +221,7 @@ the config and spec, and re-sample if the change is visual/audio.
   brand/division names keep their configured capitalisation. Caption
   story-list lines match card headers exactly.
 - Source name (publication, not URL) and first-published time
-  (`D MMM • HH:MM <TZ>`) on every story card.
+  (`D MMM • HH:MM <TZ>`) on every story card, in the source bar above.
 - Analysis chips per configured framework, each point supported by
   the reporting. Framework lines (MITRE/Kill Chain) only when
   verified — see `verify-framework-codes`; omit each line
@@ -253,6 +269,15 @@ Present the finished video file itself to the user with the exact
 title, caption and hashtags. Stop there — no uploading, scheduling or
 publishing steps.
 
+- **Chapters:** description carries a chapters block from measured
+  section durations (never estimated): `0:00 Headlines`, one
+  `M:SS <short header>` per story, `M:SS Outro`; after sources, before
+  hashtags; exact block recorded in the package.
+- **Thumbnail:** 1280×720, vague lead hook (no exact figure spoiling
+  the lead story), brand + date, reusing the lead story image where
+  possible; delivered in the package for the user's initial/unlisted
+  upload stage. Short-form reel cuts: no chapters, no thumbnail.
+
 ### Verification gate (before delivery)
 
 Verification is a gate, not advisory: if any check fails, fix and
@@ -264,7 +289,8 @@ re-verify; do not deliver until all pass.
   story, outro — contact sheets per section, actually inspected;
   one mid-section frame is not enough — it misses reveal-order
   glitches). Points/hooks must reveal in displayed order with no
-  gap-then-fill, overlap, clipping, flicker or blank card held too
+  gap-then-fill, overlap, clipping, flicker, background-image
+  legibility/contrast, source-bar/chip overlap, or blank card held too
   long; text legible; title/caption read as a viewer. Any reveal
   timed to a narration phrase must assert the phrase exists in the
   narration text (never silently fall back to mid-section timing),
@@ -279,7 +305,10 @@ re-verify; do not deliver until all pass.
   few samples; never lag-0 only) plus speech presence. If no
   transcription tool is available, say so honestly — never claim a
   transcription that was not done.
-- Source name + first-published time on every story card; analysis
+- Source bar + claim chip + first-published time on every story card,
+  no overlap; background legible at every zoom frame, no
+  text/logos/people in image or recorded fallback; chapters match
+  measured durations; thumbnail vague-hook 1280×720; analysis
   chips present and supported; disclaimer on every card.
 - Title-page hooks: displayed hook a complete sentence ≤2 lines, no
   mid-sentence truncation; content ends ≤ H−150.

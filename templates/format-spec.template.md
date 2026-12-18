@@ -47,7 +47,18 @@ first-published time. Nothing new → drop entirely.
 - Spoken at start and end: `<spoken>`
 - Caption: `<caption>`
 
-## 3. Source and time on each story card
+## 3. Source bar, claim chip, background, and time on each story card
+
+Background: one AI-generated image per story as dimmed/blurred full-card
+background, `<series colour>` gradient overlay, slow zoom, no
+banner/badges, no text/logos/people in image, legible text, content
+≤ H−150; plain-card fallback recorded if generation fails/illegible.
+Source bar: `SOURCE  <primary source>  •  <D MMM HH:MM tz>` + claim chip
+CONFIRMED/REPORTED/FOLLOW-UP per sourcing, no overlap (assert).
+Chapters: description block from measured durations (0:00 Headlines,
+per-story M:SS, Outro). Thumbnail: 1280×720 vague lead hook, brand +
+date, delivered in package for initial/unlisted upload stage. Reels:
+no chapters/thumbnail.
 
 Publication name (not URL) + first-published time
 (`D MMM • HH:MM <tz>`) on every story card. First-published time
@@ -123,7 +134,7 @@ Tags = hashtag words without `#`.
 
 ## 12. Production
 
-1080×1920, 10 fps, libx264 veryfast, H.264 + AAC. Static card per
+1080×1920, 10 fps, libx264 veryfast, H.264 + AAC. Story card per
 story; no presenter/footage. Trim keyframe-accurately (`-c copy`).
 
 ## 13. Verification checklist (gate — all must pass before delivery)
@@ -136,7 +147,9 @@ story; no presenter/footage. Trim keyframe-accurately (`-c copy`).
   and correlation gates in `scripts/video_common.py`).
 - Outro CTA spoken: correlation ≥0.9 vs the day's fresh outro clip
   (lag search) + speech presence; never claim un-done transcription.
-- Source + first-published time, chips, disclaimer on every card.
+- Source bar + claim chip + first-published time, background legibility
+  (no text/logos/people or recorded fallback), chapters match measured
+  durations, thumbnail vague-hook, chips, disclaimer on every card.
 - Displayed hooks complete sentences ≤2 lines; content ≤ H−150.
 - Title case, labels, ≤100-char title, caption hook first, no
   "unmapped" in public copy, framework audit in package if enabled.

@@ -16,8 +16,13 @@ A build script for one edition follows this shape:
    one section per story (location intro, key points, no spoken
    analysis labels), outro (lead-in, CTA, disclaimer). Sections
    separated by `---`.
-4. **Render cards** with Pillow at 1080×1920: title page, one static
-   card per story, outro card. Wrap text with real measured widths;
+4. **Render cards** with Pillow at 1080×1920: title page, one card per
+   story (AI image dimmed/blurred as full-card background + gradient
+   overlay + slow zoom, no banner/badges, no text/logos/people;
+   source bar + CONFIRMED/REPORTED/FOLLOW-UP chip, no overlap;
+   plain-card fallback), outro card. Also render the 1280×720
+   vague-hook thumbnail and compute chapters from measured section
+   durations for the package. Wrap text with real measured widths;
    assert every card's content bottom ≤ H−150 (count real wrapped
    heights, including footers); trim body text rather than dropping
    it or letting it clip.
@@ -33,7 +38,7 @@ A build script for one edition follows this shape:
    fading out as the body begins), insert 1.5s silence between
    sections with the outgoing card held through each pause.
 7. **Encode:** 1080×1920, 10 fps, libx264 `veryfast`, H.264 + AAC.
-   Cards are static; 10 fps is visually identical to 30 here and far
+   Text overlays are static (slow background zoom only); 10 fps is far
    faster. Trim with `-c copy` (keyframe-accurate) if needed.
 8. **Verify** with the skill's checklist using `video_common.py`
    gates: ffprobe duration/resolution; user-review gate (1fps frames
