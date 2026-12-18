@@ -268,7 +268,8 @@ Deliver, in the configured output directory:
 - `<slug>-script-YYYY-MM-DD.txt`
 - `<slug>-package-YYYY-MM-DD.md` recording: research cutoff; story
   list with verified first-published times; each source and what it
-  added; exact title, caption, hashtags, tags; sting asset and
+  added; exact title, caption (≤5,000 characters, counted and
+  recorded), hashtags, tags; sting asset and
   attribution; framework audit (internal only) if frameworks are on;
   verification results.
 
@@ -355,14 +356,38 @@ Use `scripts/video_common.py`; do not re-implement these per build.
   only inside the containing sentence. Whole-section character-position
   estimates drift seconds and are banned. Phrase-exists and
   sorted-reveal asserts stay mandatory.
-- **Approved lockup only** (`draw_lockup`, parameters from config):
-  parent Bold, division Light single line tracking +0.15em, phi box,
-  flush-left. Never redraw the logo ad hoc per build.
+- **Approved lockup only** (`draw_lockup`): render the lockup
+  exclusively from the config-pinned parameters captured from the
+  user's approved sample at setup; never redraw or re-derive it
+  per build. The gate keeps the mechanic generic: the lockup is
+  used as-is and hash/compared against the approved sample
+  (checklist item 4).
 - **Overlap assert**: `assert_no_overlap(boxes, padding=8,
   canvas=(W,H))` over every badge/chip/card/source-bar box before
   rendering.
 - User-review gate addition: counter near-zero at phrase start and
   landed+pulsing at phrase end; lockup matches the approved sample.
+
+## Figure rules — estimates, dated and unsourced figures
+
+- **Pulse PEAK == phrase end:** for every counter, the pulse must
+  PEAK exactly at phrase end, when the counter lands; an envelope
+  that merely starts at land peaks late and is a FAIL (record the
+  pulse-peak timestamp vs the phrase-end timestamp in the package —
+  see `Counter.gate_evidence()`).
+- **Estimates carry "~" + currency:** a figure that is an estimate
+  per its source MUST display "~" immediately before it everywhere
+  it is shown, and money estimates MUST carry their currency.
+  Exact figures carry no "~".
+- **Dated figures carry "reported as of [date]" in caption AND
+  narration:** any figure tied to a reporting date must carry that
+  wording next to it in both places (spoken form: full month name).
+- **Unsourced figures are excluded:** a figure with no identified
+  source in the package's research record must not be shown or
+  narrated; it may be used only once a source for it is cited.
+  Register every figure and run `check_figures(figures,
+  caption_text, vo_text)` before rendering; any violation stops
+  the build.
 
 ## Mandatory viewer-evidence checklist
 
@@ -381,9 +406,10 @@ re-rendered and re-gated in full.
    mid-section fallback.
 2. Counter sync: `assert_sync()` per counter; package lists target,
    phrase, phrase start/end, fraction at phrase start (<10%) and at
-   phrase end (landed, ~100%, pulse peaks at land); frames at phrase
-   start and end inspected. Never count from card appearance; no
-   front-loaded ease-out.
+   phrase end (landed, ~100%, pulse PEAK == phrase end — an envelope
+   that merely starts at land peaks late and is a FAIL); frames at
+   phrase start and end inspected. Never count from card appearance;
+   no front-loaded ease-out.
 3. Reveal instants: frames at every reveal instant (±0.1s) plus
    phrase start/end — absent before, present after, narration order,
    no gap-then-fill — on top of 1fps contact sheets per section.

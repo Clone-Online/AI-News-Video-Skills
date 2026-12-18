@@ -167,6 +167,18 @@ class Counter:
     phrase_start: float
     phrase_end: float
     max_count_secs: float = MAX_COUNT_SECS
+    estimate: bool = False
+    currency: str = ""
+    suffix: str = ""
+    decimals: int = 0
+
+    def display(self, t):
+        """On-screen value at t. Estimate figures (estimate=True) MUST
+        display "~" and, for money, their currency — see the figure
+        rules in the skill; assert_sync() enforces it."""
+        v = self.value(t)
+        num = f"{v:,.{self.decimals}f}" if self.decimals else f"{v:,.0f}"
+        return ("~" if self.estimate else "") + self.currency + num + self.suffix
 
     @property
     def count_start(self):
@@ -197,7 +209,109 @@ class Counter:
         assert self.fraction(self.phrase_end) == 1.0
         assert self.pulse(self.phrase_end - 0.01) == 0.0
         assert self.pulse(self.phrase_end) == 1.0
+        # Pulse PEAK must equal land: an envelope that merely STARTS
+        # at land peaks ~0.46s late (a real fault found in production).
+        for dt in (0.02, 0.1, 0.23, 0.46):
+            assert self.pulse(self.phrase_end + dt) < 1.0, (
+                "pulse still at peak after land — late pulse")
+        scan = [self.phrase_end - 0.5 + i * 0.01 for i in range(141)]
+        peak_t = max(scan, key=self.pulse)
+        assert abs(peak_t - self.phrase_end) < 0.011, (
+            f"pulse peak at {peak_t:.2f}, not at land {self.phrase_end:.2f}")
+        if self.estimate:
+            landed = self.display(self.phrase_end)
+            assert landed.startswith("~"), (
+                f"estimate counter display {landed!r} lacks '~'")
+            if self.currency:
+                assert self.currency in landed, (
+                    f"estimate money counter display {landed!r} lacks "
+                    f"currency {self.currency!r}")
         return True
+
+    def gate_evidence(self):
+        """Package evidence row: pulse timestamp vs phrase-end
+        timestamp (pulse fires AT phrase end, when the counter
+        lands — never at phrase start), plus the landed display."""
+        return {
+            "target": self.target,
+            "phrase_start": round(self.phrase_start, 3),
+            "phrase_end": round(self.phrase_end, 3),
+            "count_start": round(self.count_start, 3),
+            "fraction_at_phrase_start": round(self.fraction(self.phrase_start), 4),
+            "fraction_at_phrase_end": round(self.fraction(self.phrase_end), 4),
+            "pulse_timestamp": round(self.phrase_end, 3),
+            "pulse_peak_timestamp": round(
+                max([self.phrase_end - 0.5 + i * 0.01 for i in range(141)],
+                    key=self.pulse), 3),
+            "pulse_peak_equals_land": abs(
+                max([self.phrase_end - 0.5 + i * 0.01 for i in range(141)],
+                    key=self.pulse) - self.phrase_end) < 0.011,
+            "pulse_at_phrase_end": self.pulse(self.phrase_end),
+            "pulse_before_land": self.pulse(self.phrase_end - 0.01),
+            "estimate": self.estimate,
+            "currency": self.currency,
+            "landed_display": self.display(self.phrase_end),
+        }
+
+
+def assert_estimate_display(display, currency=""):
+    """An estimate figure's display string MUST start with '~' and,
+    for money, contain its currency. Raises AssertionError otherwise."""
+    assert display.startswith("~"), (
+        f"estimate figure display {display!r} lacks '~'")
+    if currency:
+        assert currency in display, (
+            f"estimate money display {display!r} lacks currency {currency!r}")
+    return True
+
+
+_MONTHS = {
+    "jan": "january", "feb": "february", "mar": "march", "apr": "april",
+    "may": "may", "jun": "june", "jul": "july", "aug": "august",
+    "sep": "september", "sept": "september", "oct": "october",
+    "nov": "november", "dec": "december",
+}
+
+
+def _norm_dates(text):
+    out = text.lower()
+    for abbr, full in sorted(_MONTHS.items(), key=lambda kv: -len(kv[0])):
+        out = _re.sub(rf"\b{abbr}\b", full, out)
+    return out
+
+
+def check_figures(figures, caption_text, vo_text):
+    """Figure-rule gate. figures: dicts {label, display, estimate,
+    currency, dated, as_of}. Estimates must satisfy
+    assert_estimate_display(); dated figures must carry
+    "reported as of [as_of]" in BOTH caption_text and vo_text
+    (month abbreviations/full names normalised). Returns evidence
+    rows; raises AssertionError on the first violation."""
+    evidence = []
+    cap = _norm_dates(caption_text)
+    vo = _norm_dates(vo_text)
+    for f in figures:
+        row = {"label": f["label"], "display": f["display"],
+               "estimate": bool(f.get("estimate")),
+               "dated": bool(f.get("dated")), "as_of": f.get("as_of", "")}
+        if f.get("estimate"):
+            assert_estimate_display(f["display"], f.get("currency", ""))
+            row["rule_a"] = "PASS"
+        else:
+            row["rule_a"] = "N/A"
+        if f.get("dated"):
+            date = _norm_dates(f["as_of"])
+            assert "reported as of" in cap and date in cap, (
+                f"dated figure {f['label']!r}: caption lacks "
+                f"'reported as of {f['as_of']}'")
+            assert "reported as of" in vo and date in vo, (
+                f"dated figure {f['label']!r}: VO lacks "
+                f"'reported as of {f['as_of']}'")
+            row["rule_b"] = "PASS"
+        else:
+            row["rule_b"] = "N/A"
+        evidence.append(row)
+    return evidence
 
 
 _SENT_SPLIT = _re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"“])")
@@ -290,25 +404,32 @@ def assert_no_overlap(boxes, padding=0.0, canvas=None):
     return True
 
 
-# Approved-lockup rendering: parameters come from config (brand,
-# division label, accent, fonts) and are then FIXED — never redraw the
-# logo ad hoc per build. Construction: parent Bold white with accent
-# hyphen/detail, tracking -0.01em; division Light, accent, tracking
-# +0.15em, single line, width-fitted (long labels stay smaller via
-# min(hierarchy ratio, width-fit)); phi box w x w/phi; ink gap
-# 0.25 x parent cap-height; flush-left, laid out by ink.
-PHI = 1.618033988749895
+# Approved-lockup rendering: render the lockup exclusively from the
+# config-pinned parameters captured from the user's approved sample
+# at setup; never redraw or re-derive it per build. The `geometry`
+# argument is that pinned parameter set — this module bakes in no
+# lockup geometry of its own. The verification gate hash/compares
+# the rendered lockup against the approved sample, per placement.
 
 
 def draw_lockup(img, x, y, w, parent, division, accent,
-                font_bold, font_light, parent_color=(255, 255, 255),
-                hierarchy_division=None):
-    """Draw the configured approved lockup into PIL image img.
-    parent e.g. "Brand-Name" (hyphen drawn in accent), division e.g.
-    "DIVISION LABEL". hierarchy_division: optional shorter reference
-    label whose width-fit size caps the division size (keeps long
-    division labels subordinate). Returns (w, h)."""
+                font_bold, font_light, geometry,
+                parent_color=(255, 255, 255), hierarchy_division=None):
+    """Draw the approved lockup into PIL image img using ONLY the
+    config-pinned `geometry` captured from the user's approved
+    sample at setup. Required geometry keys: `box_height` (lockup
+    box height in px at this width), `parent_tracking`,
+    `division_tracking`, and `ink_gap_ratio` (ink gap as a fraction
+    of the parent cap-height). parent e.g. "Brand-Name" (hyphen
+    drawn in accent), division e.g. "DIVISION LABEL".
+    hierarchy_division: optional shorter reference label whose
+    width-fit size caps the division size (keeps long division
+    labels subordinate). Returns (w, h)."""
     from PIL import Image, ImageDraw, ImageFont
+
+    for key in ("box_height", "parent_tracking", "division_tracking",
+                "ink_gap_ratio"):
+        assert key in geometry, f"lockup geometry missing pinned key {key!r}"
 
     def font(path, size):
         return ImageFont.truetype(path, max(8, int(round(size))))
@@ -342,10 +463,11 @@ def draw_lockup(img, x, y, w, parent, division, accent,
                 buf += ch
         if buf:
             segs.append((buf, font_bold, size, parent_color))
-        return (segs, -0.01)
+        return (segs, geometry["parent_tracking"])
 
     def division_line(size, text):
-        return ([(text, font_light, size, accent)], 0.15)
+        return ([(text, font_light, size, accent)],
+                geometry["division_tracking"])
 
     def fit(d, fn):
         lo, hi = 10.0, 500.0
@@ -373,10 +495,10 @@ def draw_lockup(img, x, y, w, parent, division, accent,
     d_box, d_layer = ink(division_line(s2, division))
     p_h, d_h = p_box[3] - p_box[1], d_box[3] - d_box[1]
     cap = d.textbbox((0, 0), "H", font=font(font_bold, s1))
-    gap = 0.25 * (cap[3] - cap[1])
-    h = int(round(w / PHI))
+    gap = geometry["ink_gap_ratio"] * (cap[3] - cap[1])
+    h = int(round(geometry["box_height"]))
     stack = p_h + gap + d_h
-    assert stack <= h, "lockup ink stack exceeds phi box"
+    assert stack <= h, "lockup ink stack exceeds pinned box height"
     pad_top = (h - stack) / 2.0
     p_crop = p_layer.crop(p_box)
     img.paste(p_crop, (int(round(x)), int(round(y + pad_top))), p_crop)

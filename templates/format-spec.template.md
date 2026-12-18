@@ -160,6 +160,13 @@ story; no presenter/footage. Trim keyframe-accurately (`-c copy`).
 - Displayed hooks complete sentences ≤2 lines; content ≤ H−150.
 - Title case, labels, ≤100-char title, caption hook first, no
   "unmapped" in public copy, framework audit in package if enabled.
+- Figures: pulse PEAK == phrase end for every counter; estimates
+  display "~" + currency; dated figures carry "reported as of
+  [date]" in caption AND narration; unsourced figures excluded
+  (a figure must be cited before it may be used); caption/
+  description ≤5,000 characters, counted and recorded in the
+  package. Timing from `SentenceTiming` only (sentence-level
+  measured TTS; no whole-section estimates).
 
 ## 14. Delivery
 
@@ -182,9 +189,11 @@ Use `scripts/video_common.py`; do not re-implement these per build.
   only inside the containing sentence. Whole-section character-position
   estimates drift seconds and are banned. Phrase-exists and
   sorted-reveal asserts stay mandatory.
-- **Approved lockup only** (`draw_lockup`, parameters from config):
-  parent Bold, division Light single line tracking +0.15em, phi box,
-  flush-left. Never redraw the logo ad hoc per build.
+- **Approved lockup only** (`draw_lockup`): render the lockup
+  exclusively from the config-pinned parameters captured from the
+  user's approved sample at setup; never redraw or re-derive it
+  per build. The gate keeps the mechanic generic: the lockup is
+  used as-is and hash/compared against the approved sample.
 - **Overlap assert**: `assert_no_overlap(boxes, padding=8,
   canvas=(W,H))` over every badge/chip/card/source-bar box before
   rendering.

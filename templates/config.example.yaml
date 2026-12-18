@@ -41,6 +41,18 @@ look:
     opportunity: { text_rgb: [74, 222, 128],  background_rgb: [6, 40, 28] }
     threat:      { text_rgb: [248, 113, 113], background_rgb: [69, 10, 10] }
 
+lockup:
+  # No lockup geometry is preset here. At setup, capture the lockup's
+  # exact parameters from your approved sample and pin them below.
+  # Builds render the lockup exclusively from these pinned
+  # parameters — never redraw or re-derive it per build — and the
+  # verification gate hash/compares the rendered lockup against the
+  # approved sample.
+  approved_sample_path: ""        # your approved sample lockup file
+  approved_sample_sha256: ""      # sha256 of that sample; verified before each build
+  geometry: {}                    # pinned key/values captured from the approved sample
+                                  # (font weights, trackings, box dimensions, gaps, alignment)
+
 voice:
   provider: ""                    # your TTS provider / CLI
   voice_id: ""                    # primary voice

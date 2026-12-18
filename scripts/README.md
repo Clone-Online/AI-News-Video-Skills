@@ -68,8 +68,13 @@ No audio assets are included in this repo. To use a news sting:
   body begins; verify placement with the residual/correlation gates.
 
 - `video_common.py` also carries the template guards: phrase-synced
-  `Counter` (counts only while the number is spoken, lands+pulses at
-  phrase end), sentence-level measured-TTS `SentenceTiming` reveals
+  `Counter` (counts only while the number is spoken, lands at phrase
+  end, pulse PEAK == phrase end; `gate_evidence()` records the peak
+  timestamp), the figure-rule helpers (`assert_estimate_display`,
+  `check_figures` — estimates carry "~" + currency, dated figures
+  carry "reported as of [date]" in caption and narration),
+  sentence-level measured-TTS `SentenceTiming` reveals
   (no whole-section character estimates), `assert_no_overlap` for
-  badge/chip/card boxes, and config-parameterised approved
-  `draw_lockup` rendering (never redraw the logo ad hoc).
+  badge/chip/card boxes, and approved `draw_lockup` rendering from
+  the config-pinned parameters captured from the user's approved
+  sample (never redraw or re-derive the logo per build).
