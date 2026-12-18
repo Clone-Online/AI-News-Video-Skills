@@ -128,7 +128,10 @@ story; no presenter/footage. Trim keyframe-accurately (`-c copy`).
 
 ## 13. Verification checklist (gate — all must pass before delivery)
 
-- ffprobe ≤10 min, 1080×1920; per-section frame checks, no clipping.
+- ffprobe ≤10 min, 1080×1920; user-review gate: 1fps frames across
+  every section inspected as a viewer (reveal order, no gap-then-fill,
+  overlap/clipping/flicker/blank holds); reveal-phrase asserts +
+  sorted reveal times in build scripts; gate result in package.
 - Pause gaps ≤ −50 dBFS (middle 1.0s); sting intro-only (residual
   and correlation gates in `scripts/video_common.py`).
 - Outro CTA spoken: correlation ≥0.9 vs the day's fresh outro clip

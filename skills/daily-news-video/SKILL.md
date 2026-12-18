@@ -259,9 +259,17 @@ Verification is a gate, not advisory: if any check fails, fix and
 re-verify; do not deliver until all pass.
 
 - ffprobe: duration ≤10 minutes, resolution 1080×1920.
-- Frame check: one mid-section frame per section (title page, each
-  story, outro) against its card image; text legible, no clipping or
-  overflow.
+- User-review gate: watch through the rendered video as a viewer via
+  frames extracted at 1fps across EVERY section (title page, each
+  story, outro — contact sheets per section, actually inspected;
+  one mid-section frame is not enough — it misses reveal-order
+  glitches). Points/hooks must reveal in displayed order with no
+  gap-then-fill, overlap, clipping, flicker or blank card held too
+  long; text legible; title/caption read as a viewer. Any reveal
+  timed to a narration phrase must assert the phrase exists in the
+  narration text (never silently fall back to mid-section timing),
+  and reveal times must assert sorted order. Record the gate result
+  in the package.
 - Pause gaps: middle 1.0s of each 1.5s gap at or below −50 dBFS.
 - Sting: residual above −40 dBFS in the intro window, at or below
   −40 dBFS in body windows, sting-window correlation ≥0.9.

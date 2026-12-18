@@ -36,8 +36,10 @@ A build script for one edition follows this shape:
    Cards are static; 10 fps is visually identical to 30 here and far
    faster. Trim with `-c copy` (keyframe-accurate) if needed.
 8. **Verify** with the skill's checklist using `video_common.py`
-   gates: ffprobe duration/resolution; one mid-section frame per
-   section vs its card; pause-gap silence ≤ −50 dBFS; sting residual
+   gates: ffprobe duration/resolution; user-review gate (1fps frames
+   across every section inspected as a viewer — reveal order, no
+   gap-then-fill/overlap/clipping/flicker; reveal-phrase asserts and
+   sorted reveal times); pause-gap silence ≤ −50 dBFS; sting residual
    intro vs body and sting-window correlation ≥ 0.9; outro
    correlation ≥ 0.9 against that day's fresh outro clip (lag search,
    never lag-0 only) plus speech presence. Verification is a gate —
