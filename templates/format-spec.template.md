@@ -100,7 +100,11 @@ pause. Script sections separated by `---`.
 
 ## 7. Outro
 
-Lead-in, call to action, spoken disclaimer; LIKE • COMMENT •
+Closing cue first: outro section begins exactly "And that was the
+last story for [Weekday], [D Month YYYY]." (edition date, configured
+timezone; replaces "That is today's <topic> news." — never both),
+then sources line, call to action, spoken disclaimer. Full videos
+only, not reels. LIKE • COMMENT •
 SUBSCRIBE on screen with brand/date/disclaimer. Synthesised fresh
 every build; never reuse a stored outro clip.
 
@@ -145,7 +149,9 @@ story; no presenter/footage. Trim keyframe-accurately (`-c copy`).
   sorted reveal times in build scripts; gate result in package.
 - Pause gaps ≤ −50 dBFS (middle 1.0s); sting intro-only (residual
   and correlation gates in `scripts/video_common.py`).
-- Outro CTA spoken: correlation ≥0.9 vs the day's fresh outro clip
+- Closing cue + outro CTA spoken: script outro begins with exact
+  last-story cue (edition date), no duplicated lead-in; correlation
+  ≥0.9 vs the day's fresh outro clip (cue included)
   (lag search) + speech presence; never claim un-done transcription.
 - Source bar + claim chip + first-published time, background legibility
   (no text/logos/people or recorded fallback), chapters match measured

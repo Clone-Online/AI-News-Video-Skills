@@ -14,7 +14,7 @@ A build script for one edition follows this shape:
    write the story list with verified first-published times.
 3. **Write the script** — intro (date, disclaimer, headlines hooks),
    one section per story (location intro, key points, no spoken
-   analysis labels), outro (lead-in, CTA, disclaimer). Sections
+   analysis labels), outro (last-story closing cue with edition date, sources line, CTA, disclaimer; full videos only). Sections
    separated by `---`.
 4. **Render cards** with Pillow at 1080×1920: title page, one card per
    story (AI image dimmed/blurred as full-card background + gradient
@@ -45,7 +45,7 @@ A build script for one edition follows this shape:
    across every section inspected as a viewer — reveal order, no
    gap-then-fill/overlap/clipping/flicker; reveal-phrase asserts and
    sorted reveal times); pause-gap silence ≤ −50 dBFS; sting residual
-   intro vs body and sting-window correlation ≥ 0.9; outro
+   intro vs body and sting-window correlation ≥ 0.9; closing-cue/outro
    correlation ≥ 0.9 against that day's fresh outro clip (lag search,
    never lag-0 only) plus speech presence. Verification is a gate —
    fix and re-verify on any failure.

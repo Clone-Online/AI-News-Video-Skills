@@ -161,9 +161,13 @@ the config and spec, and re-sample if the change is visual/audio.
 - **1.5-second silence between every section** (intro→story 1,
   between stories, final story→outro), outgoing card held through
   the pause.
-- **Outro:** lead-in ("That is today's <topic> news. Sources are in
-  the caption."), then the call to action, then the spoken
-  disclaimer. On screen: LIKE • COMMENT • SUBSCRIBE (or the user's
+- **Outro:** closing cue first — after the final story and the pause,
+  the outro section (script sections separated by `---`, no extra
+  section) begins exactly "And that was the last story for [Weekday],
+  [D Month YYYY]." using the edition date in the configured timezone.
+  This replaces any "That is today's <topic> news." lead-in (never say
+  both). Then "Sources are in the caption.", the call to action, and
+  the spoken disclaimer. Full videos only, not reels/shorts. On screen: LIKE • COMMENT • SUBSCRIBE (or the user's
   CTA words), brand, date, disclaimer. Synthesise the outro fresh
   every build — never reuse a stored outro clip; verification
   correlates against that day's fresh clip.
@@ -299,7 +303,10 @@ re-verify; do not deliver until all pass.
 - Pause gaps: middle 1.0s of each 1.5s gap at or below −50 dBFS.
 - Sting: residual above −40 dBFS in the intro window, at or below
   −40 dBFS in body windows, sting-window correlation ≥0.9.
-- Outro CTA actually spoken: waveform correlation of the final mix's
+- Closing cue + outro CTA actually spoken (script outro begins with
+  exact last-story cue, edition date, no duplicated lead-in;
+  user-review gate checks cue after final story before CTA):
+  waveform correlation of the final mix's
   outro segment against that day's freshly synthesised outro clip
   (threshold 0.9, with a small lag search — concat/mix can shift a
   few samples; never lag-0 only) plus speech presence. If no
