@@ -66,3 +66,10 @@ No audio assets are included in this repo. To use a news sting:
   the attribution goes into every description/caption package.
 - Mix it low under the headlines opening only and fade it out as the
   body begins; verify placement with the residual/correlation gates.
+
+- `video_common.py` also carries the template guards: phrase-synced
+  `Counter` (counts only while the number is spoken, lands+pulses at
+  phrase end), sentence-level measured-TTS `SentenceTiming` reveals
+  (no whole-section character estimates), `assert_no_overlap` for
+  badge/chip/card boxes, and config-parameterised approved
+  `draw_lockup` rendering (never redraw the logo ad hoc).
