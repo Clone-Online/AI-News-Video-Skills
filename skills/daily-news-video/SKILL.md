@@ -26,10 +26,12 @@ Ask for:
    form would be misread, e.g. a stylised spelling said as plain
    words). Display always uses the written brand; narration scripts
    use the pronunciation form.
-2. **Topic** — the subject of the bulletin and explicit search angles
-   that must be covered every day (e.g. for security: "IT security"
-   and "information security" as named angles, broadened until
-   covered).
+2. **Topic** — the subject of the bulletin, chosen by the user, and
+   the explicit search angles that must be covered every day (named
+   by the user, broadened until covered). Nothing about the topic is
+   preset: the user might answer, for example, "Cybersecurity with
+   MITRE" — that is their choice to make; record exactly what they
+   answer, angles included.
 3. **Schedule** — timezone, and the daily window-close time the
    24-hour research window is anchored on (e.g. 08:00). The window
    runs from that time yesterday to that time today.
@@ -52,25 +54,35 @@ Ask for:
    - `none`: no analysis chips.
    Chip text must be supported by the story's reporting — never
    invented.
-8. **Reference frameworks** (security topics) — MITRE ATT&CK and/or
-   Cyber Kill Chain lines on cards, verified per the
-   `verify-framework-codes` skill; on/off per framework.
+8. **Reference framework — dynamic suggestion step.** There is NO
+   preset framework list. After the user enters their topic (item
+   2), infer which reference frameworks are commonly used for THAT
+   topic and offer them as suggestions for the user to confirm, add
+   to, or decline entirely. Example of the mechanism: a user who
+   enters the topic "cybersecurity" would be offered options such as
+   MITRE ATT&CK and the Cyber Kill Chain; a user who enters a
+   different topic gets that topic's own relevant options, inferred
+   the same way. Only frameworks the user confirms (or names
+   themselves) are saved to config — name plus the framework
+   publisher's authority URL — and framework lines on cards are
+   verified per the `verify-framework-codes` skill; on/off per
+   framework. Never assume a framework the user did not confirm.
 9. **Home location label** — the place whose stories get their own
    kicker label (e.g. a country/city name in caps); everything else
    is `GLOBAL`. Also gates the matching location hashtag.
 10. **Hashtags** — standing hashtags for every post; story-specific
     ones are added per edition. Tags = hashtag words without `#`.
 11. **Disclaimer wording** — on-screen line (every card), spoken line
-    (start and end), caption line. Frame it as research-based, not as
-    invalidating the content for being AI-made: highlight that it is
-    researched from valid, cited sources and summarised by AI.
-    Default:
-    on-screen `RESEARCHED FROM CITED SOURCES • SUMMARISED BY AI — PLEASE VERIFY THE INFORMATION`;
-    spoken "This video is researched from cited sources and
-    summarised by AI — please verify the information presented
-    before acting on it.";
-    caption `Researched from cited sources and summarised by AI —
-    please verify the information presented before acting.`
+    (start and end), caption line, all set by the user. Frame it as
+    research-based, not as invalidating the content because of how
+    it was produced: highlight that it is researched from valid,
+    cited sources. Default:
+    on-screen `RESEARCHED FROM CITED SOURCES — PLEASE VERIFY THE INFORMATION`;
+    spoken "This video is researched from cited sources — please
+    verify the information presented before acting on it.";
+    caption `Researched from cited sources — please verify the
+    information presented before acting.`
+    The user may add a production-method note of their own choosing.
 12. **Sting** — path to a royalty-free news sting the user is
     licensed to use, plus its attribution line for the description;
     or none. Never use a copyrighted broadcast theme; never ship a
@@ -198,7 +210,7 @@ the config and spec, and re-sample if the change is visual/audio.
 
 - Story card per story; no presenter, no footage. Brand mark on
   every card; disclaimer on every card.
-- **Background image:** one AI-generated image per story as a
+- **Background image:** one generated image per story as a
   dimmed/blurred **full-card background** (centre-crop 9:16, series-colour
   gradient overlay stronger top/bottom, slow zoom ~1.00→1.08 under a
   static text overlay). No banner/fixed image box, no icon badges —
@@ -227,10 +239,10 @@ the config and spec, and re-sample if the change is visual/audio.
 - Source name (publication, not URL) and first-published time
   (`D MMM • HH:MM <TZ>`) on every story card, in the source bar above.
 - Analysis chips per configured framework, each point supported by
-  the reporting. Framework lines (MITRE/Kill Chain) only when
-  verified — see `verify-framework-codes`; omit each line
-  independently when unverified, and never write "unmapped" or
-  "not mapped" in any public-facing copy.
+  the reporting. Framework lines (from the user's chosen framework,
+  per config) only when verified — see `verify-framework-codes`;
+  omit each line independently when unverified, and never write
+  "unmapped" or "not mapped" in any public-facing copy.
 - Overflow: re-check every card with the renderer; trim body/chip
   text or shorten the header. Never silently drop a card body, and
   never let text clip under the disclaimer strip — assert content
@@ -265,9 +277,10 @@ Title template: `<Series> News D MMM YYYY: <lead short title>,
 characters. Caption opens with a hook line drawn from the Headlines
 hooks, then the numbered story list (title-case headers, follow-up /
 just-in markers), disclaimer line, sources, sting attribution,
-hashtags. Hashtag gates are independent: location hashtag only with a
-home-location story; `#MITRE` only with a verified MITRE mapping;
-`#KillChain` only with a verified Kill Chain phase.
+hashtags. Hashtag gates are independent: location hashtag only with
+a home-location story; framework hashtags (the ones the user
+configured for their chosen framework) only with a verified mapping
+in that framework.
 
 Present the finished video file itself to the user with the exact
 title, caption and hashtags. Stop there — no uploading, scheduling or

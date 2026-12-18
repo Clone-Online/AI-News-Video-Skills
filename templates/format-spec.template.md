@@ -49,7 +49,7 @@ first-published time. Nothing new → drop entirely.
 
 ## 3. Source bar, claim chip, background, and time on each story card
 
-Background: one AI-generated image per story as dimmed/blurred full-card
+Background: one generated image per story as dimmed/blurred full-card
 background, `<series colour>` gradient overlay, slow zoom, no
 banner/badges, no text/logos/people in image, legible text, content
 ≤ H−150; plain-card fallback recorded if generation fails/illegible.
@@ -119,8 +119,9 @@ configured capitalisation. Caption lines match card headers.
 
 `<risk-impact | swot | none>` — chips on every story card, each point
 supported by reporting/company-reported information, never invented.
-SWOT is macro-level for the industry. Framework lines (MITRE/Kill
-Chain) only when verified per `verify-framework-codes`; omit each
+SWOT is macro-level for the field. Framework lines (from the
+user's confirmed framework, `<framework name from config>`) only
+when verified per `verify-framework-codes`; omit each
 independently; never "unmapped" in public copy.
 
 ## 10. Sample first

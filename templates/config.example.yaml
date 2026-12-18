@@ -1,19 +1,22 @@
 # Example configuration for the daily-news-video skill.
 # On first run the skill interviews you and writes your answers to
 # config.yaml (git-ignored). Copy this file only if you prefer to fill
-# it in by hand. All values below are neutral placeholders.
+# it in by hand. All values below are neutral placeholders: topic and
+# framework are ALWAYS chosen by the user in the interview — nothing
+# about any topic or framework is preset here.
 
 brand:
   name: "Example News"            # parent brand, exact capitalisation
   pronunciation: "Example News"   # how the brand is said aloud; phonetic respelling for narration/TTS if display spelling would be misread
-  division_label: "TECHNOLOGY"    # topic label under the brand
-  series_name: "Technology"       # used in titles: "<Series> News D MMM YYYY: ..."
+  division_label: "<YOUR LABEL>"  # label under the brand, from your chosen topic
+  series_name: "<Your Series>"    # used in titles: "<Series> News D MMM YYYY: ..."
 
 topic:
-  description: "technology and computing news"
+  description: "<user-chosen topic>"   # exactly what you answered in the interview,
+                                       # e.g. you might choose "Cybersecurity with MITRE"
   search_angles:                  # must be covered every day; broaden search until covered
-    - "consumer technology"
-    - "enterprise IT"
+    - "<angle 1 — yours to choose>"
+    - "<angle 2 — yours to choose>"
   home_location_label: "GLOBAL"   # kicker label for home stories, e.g. "SINGAPORE"; others are GLOBAL
   home_location_name: ""          # place name for narration intros, e.g. "Singapore"
 
@@ -46,20 +49,22 @@ voice:
 
 analysis:
   framework: "risk-impact"        # risk-impact | swot | none
-  swot_level: "macro"             # swot only: assess for the industry as a whole
+  swot_level: "macro"             # swot only: assess for the field as a whole
 
-frameworks:                       # security topics; verified per verify-framework-codes
-  mitre_attack: false
-  cyber_kill_chain: false
+frameworks:                       # OPTIONAL reference framework(s) YOU chose with
+                                  # your topic; verified per verify-framework-codes.
+  - name: ""                      # e.g. "MITRE ATT&CK" if you picked it — otherwise leave empty
+    authority_url: ""             # the framework publisher's official site for code checks
+    enabled: false
 
 hashtags:
-  standing: ["#TechNews"]         # on every post; tags = these words without '#'
+  standing: ["#<StandingTag>"]    # on every post; tags = these words without '#'
   location_hashtag: ""            # e.g. "#Singapore"; only with a home-location story
 
-disclaimer:
-  on_screen: "RESEARCHED FROM CITED SOURCES • SUMMARISED BY AI — PLEASE VERIFY THE INFORMATION"
-  spoken: "This video is researched from cited sources and summarised by AI — please verify the information presented before acting on it."
-  caption: "Researched from cited sources and summarised by AI — please verify the information presented before acting."
+disclaimer:                       # wording is yours to set in the interview
+  on_screen: "RESEARCHED FROM CITED SOURCES — PLEASE VERIFY THE INFORMATION"
+  spoken: "This video is researched from cited sources — please verify the information presented before acting on it."
+  caption: "Researched from cited sources — please verify the information presented before acting."
 
 sting:
   path: ""                        # your licensed royalty-free sting file, or empty for none

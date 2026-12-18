@@ -17,7 +17,7 @@ A build script for one edition follows this shape:
    analysis labels), outro (last-story closing cue with edition date, sources line, CTA, disclaimer; full videos only). Sections
    separated by `---`.
 4. **Render cards** with Pillow at 1080×1920: title page, one card per
-   story (AI image dimmed/blurred as full-card background + gradient
+   story (generated image dimmed/blurred as full-card background + gradient
    overlay + slow zoom, no banner/badges, no text/logos/people;
    source bar + CONFIRMED/REPORTED/FOLLOW-UP chip, no overlap;
    plain-card fallback), outro card. Also render the 1280×720
